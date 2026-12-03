@@ -1,0 +1,38 @@
+streamlit
+pandas
+numpy
+scikit-learn
+yfinance
+matplotlib
+import matplotlib.pyplot as plt
+import streamlit as st
+import yfinance as yf
+
+st.title("Stock Price Tracker")
+
+# Interactive ticker input
+ticker = st.text_input("Enter Stock Ticker", "AAPL")
+
+
+# Cache data so Yahoo Finance isn't queried repeatedly on every UI click
+@st.cache_data(ttl=3600)
+def load_data(symbol):
+  return yf.download(symbol, period="6mo")
+
+
+if ticker:
+  data = load_data(ticker)
+
+  if not data.empty:
+    # Create the Matplotlib figure explicitly
+    fig, ax = plt.subplots()
+    ax.plot(data.index, data["Close"], label="Close Price")
+    ax.set_title(f"{ticker.upper()} - 6 Month Closing Price")
+    ax.set_xlabel("Date")
+    ax.set_ylabel("Price (USD)")
+    plt.xticks(rotation=45)
+
+    # Display the chart in Streamlit
+    st.pyplot(fig)
+  else:
+    st.error("No data found for that ticker.")
